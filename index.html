@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#eef7f1" />
+<title>환경요인과 광합성 — 실험 설계 스튜디오</title>
+<style>
+:root{
+  --green:#168c57;--green2:#eaf8f0;--blue:#2563eb;--sky:#eaf4ff;--ink:#17324d;--muted:#64748b;
+  --line:#cfe0da;--bg:#f3f8f5;--warn:#fff7dd;--bad:#fff1f2;--good:#eefbf4;--purple:#7c3aed;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left));position:sticky;top:0;z-index:50;box-shadow:0 4px 14px #16324d10}
+.title{font-size:clamp(22px,4vw,34px);font-weight:950;letter-spacing:-.4px;padding-right:180px}
+.sub{margin-top:5px;color:#526b82;line-height:1.55}
+.copy{position:absolute;right:max(16px,env(safe-area-inset-right));top:8px;font-size:12px;color:#64748b;font-weight:700}
+.wrap{max-width:1220px;margin:auto;padding:18px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 18px}
+.step{background:#e7eef0;padding:10px 8px;border-radius:12px;text-align:center;font-weight:850;font-size:13px;color:#506573;border:2px solid transparent;cursor:pointer;transition:.15s}.step:hover{background:#dce8e3}.step:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.step.on{background:#dcfce7;color:#166534;border-color:#58b983}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px #16324d0c}
+.card h2{margin:0 0 12px;font-size:21px}
+.guide{background:#effaf4;border-left:5px solid #55b987;padding:12px;border-radius:10px;line-height:1.65}
+.tip{background:#eef6ff;border-left:5px solid #60a5fa;padding:12px;border-radius:10px;line-height:1.6;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.choice{border:2px solid #d7e6df;border-radius:14px;padding:14px;text-align:center;cursor:pointer;user-select:none;background:#fff;min-height:100px;transition:.15s}
+.choice.sel{border-color:#22a06b;background:#ecfdf5;transform:translateY(-2px)}
+.choice b{display:block;font-size:18px;margin:5px}
+.field{margin:12px 0}.field label{font-weight:850;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;border:1.5px solid #b9cce0;border-radius:10px;padding:11px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:900;cursor:pointer;min-height:46px}
+.primary{background:var(--blue);color:white}.secondary{background:#e7eef7;color:#234}.success{background:var(--green);color:white}.danger{background:#fee2e2;color:#991b1b}.purple{background:var(--purple);color:white}
+.hidden{display:none!important}.note{font-size:13px;color:#60778d;line-height:1.5}.small{font-size:12px;color:#708090}.center{text-align:center}
+
+/* Variable drag & drop */
+.var-layout{display:grid;grid-template-columns:290px 1fr;gap:14px;align-items:start}
+.pool,.dropzone{border:2px dashed #a8c1b7;border-radius:15px;background:#fbfefd;padding:12px;min-height:140px}
+.pool h3,.dropzone h3{margin:0 0 8px;font-size:17px}.var-list{display:flex;flex-wrap:wrap;gap:8px}
+.var-card{background:#fff;border:2px solid #d6e6de;border-radius:999px;padding:9px 12px;font-weight:800;font-size:14px;cursor:grab;user-select:none;touch-action:none;box-shadow:0 2px 6px #00000008}
+.var-card.selected{outline:3px solid #93c5fd;background:#eff6ff}.var-card.dragging{opacity:.55}.dropzone.hover{background:#eefbf5;border-color:#22a06b}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zone-wide{grid-column:1/-1}.zone-sub{font-size:12px;color:#697d73;margin-bottom:8px}
+
+/* Apparatus designer */
+.design-layout{display:grid;grid-template-columns:250px 1fr;gap:14px}
+.equip-palette{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fbfefd}.equip-palette h3{margin:0 0 10px}
+.equip-list{display:grid;gap:8px}.equip{display:flex;align-items:center;gap:9px;border:2px solid #dbe7e2;border-radius:12px;padding:9px;background:#fff;cursor:grab;user-select:none;touch-action:none}.equip.selected{outline:3px solid #93c5fd;background:#eff6ff}.equip .ico{font-size:28px;width:38px;text-align:center}.equip .etxt{font-weight:800;font-size:14px}
+.board-wrap{border:1px solid var(--line);border-radius:15px;background:#fff;padding:10px}.board-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.apparatus-board{height:510px;border:2px dashed #9ebdaf;border-radius:16px;background:linear-gradient(#edf9f4 0 48%,#e5edf1 48% 52%,#f5f7f8 52%);position:relative;overflow:hidden;touch-action:none}
+.apparatus-board:before{content:'실험대';position:absolute;left:12px;bottom:8px;color:#95a5aa;font-weight:800}
+.placed{position:absolute;width:92px;min-height:74px;border:2px solid #95b9a8;border-radius:14px;background:#fff;box-shadow:0 6px 14px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5px;cursor:move;touch-action:none;user-select:none;z-index:2}.placed .pi{font-size:36px;line-height:1}.placed .pn{font-size:11px;font-weight:850;margin-top:3px}.placed.active{outline:3px solid #60a5fa}.placed .del{position:absolute;right:3px;top:2px;border:0;background:#fee2e2;color:#991b1b;border-radius:50%;width:22px;height:22px;padding:0;font-weight:900;cursor:pointer}
+
+
+/* Stage 2 variable design checkpoint */
+.var-check-panel{margin-top:14px;border:2px solid #93c5fd;border-radius:16px;background:#f8fbff;padding:14px}
+.var-check-panel h3{margin:0 0 8px;color:#164e8c}.var-check-list{display:grid;gap:8px;margin-top:10px}
+.var-check-item{padding:10px 12px;border-radius:11px;line-height:1.5;font-weight:760}.var-check-item.good{background:#ecfdf5;color:#166534}.var-check-item.caution{background:#fff7ed;color:#9a3412}.var-check-summary{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:10px;line-height:1.55;margin-top:10px}
+
+/* Stage 4 guided apparatus drawing board */
+.design-layout.example-design{grid-template-columns:260px minmax(0,1fr) 260px;align-items:start}
+.apparatus-board.example-board{height:560px;background:linear-gradient(#f6fbff 0 68%,#dfe7ec 68% 69%,#f2f4f5 69%);border:1.5px solid #b8d5ed;overflow:hidden}
+.example-board:before{content:'실험대';left:14px;bottom:9px;color:#8ca1af}
+.lab-chamber-drawing{position:absolute;left:17%;top:16%;width:58%;height:55%;border:10px solid rgba(107,124,145,.45);border-radius:30px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(224,238,249,.34));box-shadow:inset 0 0 0 4px rgba(255,255,255,.7);pointer-events:none}
+.lab-chamber-drawing:before{content:'';position:absolute;left:-6%;right:-6%;top:-12%;height:48px;background:rgba(100,117,138,.55);border-radius:22px}
+.lab-chamber-drawing:after{content:'밀폐 용기 위치';position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);background:#fff;border-radius:8px;padding:4px 10px;font-weight:850;color:#456;white-space:nowrap}
+.target-slot{position:absolute;border:3px dashed #60a5fa;border-radius:18px;background:rgba(239,246,255,.84);display:flex;align-items:center;justify-content:center;text-align:center;color:#1d4ed8;font-weight:900;padding:8px;z-index:1;pointer-events:auto;transition:.15s}
+.target-slot.slot-hover{background:#dbeafe;transform:scale(1.02)}.target-slot.filled{border-style:solid;border-color:#34a36f;background:rgba(236,253,245,.5)}
+.slot-plant{left:25%;top:47%;width:40%;height:17%}.slot-measure{left:31%;top:7%;width:18%;height:27%}.slot-extra{left:49.5%;top:7%;width:18%;height:27%}.slot-manip{right:2%;top:13%;width:20%;height:48%}.slot-chamber{left:14%;top:12%;width:64%;height:61%;border-color:#94a3b8;background:transparent;color:#475569;z-index:0}
+.apparatus-board .placed{z-index:5}.apparatus-board .placed.snap-ok{border-color:#22a06b;background:#f0fdf4}
+.process-panel{border:1px solid #bfdbfe;border-radius:16px;background:#fff;padding:12px;display:grid;gap:10px}.process-panel h3{margin:0;color:#164e8c}.process-step{background:#f8fafc;border-left:5px solid #38a3db;border-radius:12px;padding:11px;line-height:1.5}.process-step b{display:block;margin-bottom:3px}.process-step:nth-child(3){border-left-color:#22a06b}.process-step:nth-child(4){border-left-color:#f59e0b}.process-step:nth-child(5){border-left-color:#8b5cf6}
+.board-hint{margin:8px 0 0;background:#eef6ff;border-radius:10px;padding:9px;color:#456;line-height:1.5;font-size:13px}
+@media(max-width:1050px){.design-layout.example-design{grid-template-columns:230px 1fr}.process-panel{grid-column:1/-1;grid-template-columns:repeat(2,1fr)}.process-panel h3{grid-column:1/-1}}
+@media(max-width:760px){.design-layout.example-design{grid-template-columns:1fr}.process-panel{grid-template-columns:1fr}.apparatus-board.example-board{height:480px}.target-slot{font-size:13px}.slot-measure,.slot-extra{width:21%}.slot-measure{left:27%}.slot-extra{left:49%}.slot-manip{width:22%}.lab-chamber-drawing{left:10%;width:67%}}
+@media(max-width:520px){.apparatus-board.example-board{height:410px}.placed{width:72px;min-height:62px}.target-slot{font-size:11px;padding:4px}.lab-chamber-drawing:after{font-size:11px}.slot-plant{left:20%;width:48%}.slot-measure{left:22%;width:23%}.slot-extra{left:46%;width:23%}.slot-manip{right:1%;width:24%}}
+
+/* Review */
+.meter{height:14px;background:#e5e7eb;border-radius:8px;overflow:hidden}.meter>div{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);width:0;transition:.4s}.check{padding:11px;border-radius:10px;margin:7px 0;line-height:1.45}.ok{background:var(--good);color:#166534}.need{background:#fff7ed;color:#9a3412}.warn{background:#fff7ed;color:#9a3412}.neutral{background:#f8fafc;color:#475569}
+
+/* Simulation — 결과 그래프의 비율과 가독성을 우선하는 레이아웃 */
+.sim-grid{display:grid;grid-template-columns:1fr;gap:16px}.sim-lab{border:1px solid var(--line);border-radius:16px;background:#f8fcfa;padding:14px}.sim-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.stat{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:center;min-width:0}.stat span{font-size:12px;color:#64748b}.stat b{display:block;font-size:18px;overflow-wrap:anywhere}.sim-apparatus{height:310px;border:2px solid #cfe0da;border-radius:14px;background:linear-gradient(#ebf8ff 0 48%,#dfe8ed 48% 52%,#f7f8f8 52%);position:relative;overflow:hidden}.sim-item{position:absolute;transform:scale(.82);transform-origin:center;pointer-events:none}
+.result-panel{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px;min-width:0}.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.result-head h3{margin:0;font-size:18px}.graph-note{font-size:12px;color:#64748b}.graph-wrap{width:100%;max-width:100%;aspect-ratio:16/10;min-height:300px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;position:relative}.graph-wrap canvas{width:100%;height:100%;border:0;border-radius:0;background:#fff;display:block}.graph-tools{display:flex;gap:8px;flex-wrap:wrap}.graph-tools .btn{min-height:38px;padding:8px 12px;font-size:13px}.result-panel.graph-focus{position:relative}.result-panel.graph-focus .graph-wrap{aspect-ratio:16/9;min-height:420px}.result-panel.graph-focus .table-wrap{display:none}.table-wrap{overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:12px;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:540px;background:#fff}th,td{border-bottom:1px solid #e5ece8;padding:8px;text-align:center;font-size:13px}th{position:sticky;top:0;background:#eef7f2;z-index:1}.reflection{background:#fffdf4;border:1px solid #f3df91;border-radius:14px;padding:12px;margin-top:12px}.reflection textarea{background:#fff}
+.footer{text-align:center;color:#789;padding:20px;line-height:1.55}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}.grid2,.sim-grid,.var-layout,.design-layout{grid-template-columns:1fr}.copy{position:static;text-align:right;margin-bottom:4px}.title{padding-right:0}header{position:relative}.apparatus-board{height:440px}.zones{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wrap{padding:10px}.card{padding:14px}.choices,.grid3{grid-template-columns:1fr}.zones{grid-template-columns:1fr}.zone-wide{grid-column:auto}.steps{grid-template-columns:1fr 1fr}.btn{flex:1;min-width:130px}.apparatus-board{height:390px}.sim-status{grid-template-columns:1fr}.title{font-size:24px}.var-card{font-size:13px}.placed{width:78px;min-height:66px}.placed .pi{font-size:30px}.graph-wrap{aspect-ratio:4/3;min-height:280px}.result-panel.graph-focus .graph-wrap{aspect-ratio:4/3;min-height:360px}.result-head{align-items:flex-start}}
+
+.integrated-steps{grid-template-columns:repeat(4,1fr)}
+.integrated-subtitle{margin:22px 0 10px;padding:10px 14px;border-radius:12px;background:#eefaf4;color:#166534;border-left:5px solid #22a06b}
+.integrated-block{margin-top:20px;border-top:2px solid #dcece4;padding-top:2px}
+.auto-layout{grid-template-columns:260px 1fr}.auto-summary{position:static}.auto-summary .check{margin:7px 0}
+.measurement-grid{margin-top:10px}.auto-layout .apparatus-board{height:500px}
+.auto-layout .placed{pointer-events:none}.auto-layout .placed .del{display:none}
+@media(max-width:760px){.integrated-steps{grid-template-columns:repeat(2,1fr)}.auto-layout{grid-template-columns:1fr}.measurement-grid{grid-template-columns:1fr}.auto-layout .apparatus-board{height:420px}}
+
+
+/* variable-linked virtual apparatus visualization */
+.apparatus-board.virtual-board{height:auto;aspect-ratio:1186/720;background:linear-gradient(180deg,#f3fbff 0%,#f8fffb 64%,#eef2f4 64%,#eef2f4 100%);border:1.5px solid #b8d5ed;overflow:hidden;position:relative}
+.virtual-apparatus-svg{display:block;width:100%;height:auto;aspect-ratio:1186/720;max-width:100%;overflow:visible}
+.virtual-apparatus-svg text{font-family:'Pretendard','Noto Sans KR',Arial,sans-serif}
+.virtual-caption{position:absolute;left:12px;bottom:9px;color:#789;font-size:12px;background:rgba(255,255,255,.78);padding:5px 9px;border-radius:999px;border:1px solid #d9e7e0}
+.sim-apparatus.dynamic-sim{height:auto;aspect-ratio:1186/720;background:linear-gradient(180deg,#f3fbff,#f8fffb 64%,#eef2f4 64%);padding:0;border:2px solid #cfe0da}
+.sim-apparatus.dynamic-sim .virtual-apparatus-svg{display:block;width:100%;height:auto;aspect-ratio:1186/720}
+@media(max-width:760px){.apparatus-board.virtual-board,.sim-apparatus.dynamic-sim{aspect-ratio:1/0.78}.virtual-caption{font-size:10px;left:6px;bottom:5px}}
+
+/* 2026-08 readability / UX refinement for apparatus views */
+.auto-layout{grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:18px;align-items:start}
+.auto-summary{min-width:0}
+.board-wrap{min-width:0;overflow:visible}
+.apparatus-board.virtual-board,.sim-apparatus.dynamic-sim{
+  height:auto!important;aspect-ratio:auto!important;overflow:visible!important;
+  background:#f7fbfd;border:1.5px solid #b8d5ed;padding:10px;
+}
+.virtual-apparatus-svg{display:block;width:100%;height:auto!important;aspect-ratio:1280/610!important;max-width:100%;overflow:hidden;border-radius:12px;background:#f5fbfd}
+.virtual-device-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px;padding:10px;border-top:1px solid #d9e7e0;background:#fbfefd;border-radius:0 0 12px 12px}
+.virtual-legend-item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border:1px solid #d8e7e1;border-radius:10px;background:#fff;min-width:0}
+.virtual-legend-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#176b52;color:#fff;font-weight:900;font-size:13px;line-height:1}
+.virtual-legend-text{min-width:0}.virtual-legend-text b{display:block;font-size:13px;color:#173b45;line-height:1.3;overflow-wrap:anywhere}.virtual-legend-text span{display:block;margin-top:2px;font-size:11px;color:#64748b;line-height:1.35;overflow-wrap:anywhere}
+.apparatus-help{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:10px;background:#eef8f4;color:#3f6257;font-size:12px;line-height:1.45}
+.sim-lab{min-width:0}.sim-apparatus.dynamic-sim{margin-bottom:12px}
+@media(max-width:900px){.auto-layout{grid-template-columns:1fr}.auto-summary{order:1}.board-wrap{order:2}.virtual-device-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .virtual-device-legend{grid-template-columns:1fr;padding:8px;gap:6px}
+ .virtual-apparatus-svg{aspect-ratio:1280/680!important}
+ .apparatus-board.virtual-board,.sim-apparatus.dynamic-sim{padding:6px}
+ .board-head{align-items:flex-start}.board-head b{display:block;width:100%}
+ .sim-status{grid-template-columns:1fr 1fr}.sim-status .stat:last-child{grid-column:1/-1}
+ .graph-tools{width:100%}.graph-tools .btn{flex:1}
+}
+
+
+/* integrated environment controller + graph readability */
+.virtual-apparatus-svg{width:100%;height:auto;display:block;aspect-ratio:1280/610;object-fit:contain}
+.controller-note{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f4faf7;border:1px solid #cfe7d9;color:#355b49;font-size:13px}
+@media(max-width:760px){.virtual-apparatus-svg{aspect-ratio:1280/700}.virtual-device-legend{grid-template-columns:1fr 1fr}.controller-note{font-size:12px}}
+@media(max-width:520px){.virtual-device-legend{grid-template-columns:1fr}.virtual-apparatus-svg{aspect-ratio:1280/760}}
+</style>
+</head>
+<body>
+<header>
+  <div class="copy">Copywriter JaeG. Y &amp; AI</div>
+  <div class="title">🌿 환경요인과 광합성 — 실험 설계 스튜디오</div>
+  <div class="sub">학생이 <b>변인을 구분하고, 장치를 구성하고, 실제 결과를 확인하면서</b> 자신의 실험 설계를 개선하는 프로그램입니다.</div>
+</header>
+<main class="wrap">
+  <div class="steps integrated-steps" aria-label="탐구 단계 이동">
+    <button type="button" class="step on" data-s="1">1. 탐구 문제</button>
+    <button type="button" class="step" data-s="2">2. 실험 설계</button>
+    <button type="button" class="step" data-s="5">3. 설계 점검</button>
+    <button type="button" class="step" data-s="6">4. 가상 실행</button>
+  </div>
+
+  <section class="card" id="s1">
+    <h2>1단계 · 무엇을 알아볼까?</h2>
+    <div class="guide">첨부 자료에서 광합성에 영향을 주는 환경요인으로 <b>빛의 세기, 이산화 탄소 농도, 온도</b>가 제시됩니다. 이 중 한 가지를 중심으로 탐구 문제와 가설을 만들어 보세요.</div>
+    <div class="choices" id="factorChoices">
+      <div class="choice" data-v="빛의 세기">💡<b>빛의 세기</b>빛의 세기와 광합성의 관계</div>
+      <div class="choice" data-v="이산화 탄소 농도">☁️<b>이산화 탄소 농도</b>CO₂ 농도와 광합성의 관계</div>
+      <div class="choice" data-v="온도">🌡️<b>온도</b>온도와 광합성의 관계</div>
+    </div>
+    <div class="field"><label>탐구 문제</label><textarea id="question" placeholder="예: ○○을 변화시키면 광합성 정도는 어떻게 달라질까?"></textarea></div>
+    <div class="field"><label>가설</label><textarea id="hypothesis" placeholder="내가 예상하는 결과와 그렇게 생각한 까닭을 써 보세요."></textarea></div>
+    <div class="row"><button class="btn primary" onclick="go(2)">다음: 실험 설계 →</button></div>
+  </section>
+
+  <section class="card hidden" id="s2">
+    <h2>2단계 · 변인 → 장치 → 측정 계획을 하나의 설계로 완성하자</h2>
+    <div class="guide"><b>① 변인을 분류하면 ② 그 설계에 필요한 실험 장치가 자동으로 연결</b>됩니다. 장치 연결 결과를 확인한 뒤 <b>③ 환경요인의 단계 수·측정 시간·반복 횟수</b>를 정해 하나의 실험 설계를 완성하세요.</div>
+
+    <h3 class="integrated-subtitle">① 변인 설계</h3><div class="note" style="margin-bottom:10px"><b>중요:</b> 1단계에서 탐구 요인을 선택해도 어떤 카드도 자동 배치되지 않습니다. 조작·종속·통제 변인을 모두 학생이 직접 결정하세요.</div>
+    <div class="var-layout">
+      <div class="pool dropzone" data-role="pool" id="varPool">
+        <h3>🧩 변인 후보 풀</h3><div class="zone-sub">모든 변인은 여기에서 시작합니다. 직접 드래그하여 분류하세요.</div><div class="var-list" id="poolList"></div>
+      </div>
+      <div class="zones">
+        <div class="dropzone" data-role="ind"><h3>🔧 조작 변인</h3><div class="zone-sub">실험자가 의도적으로 변화시키는 조건</div><div class="var-list" id="indList"></div></div>
+        <div class="dropzone" data-role="dep"><h3>📈 종속 변인</h3><div class="zone-sub">변화 결과로 측정하는 값 (1~2개 선택) · 여기에서 선택한 값의 센서만 장치에 표시됩니다.</div><div class="var-list" id="depList"></div></div>
+        <div class="dropzone zone-wide" data-role="ctrl"><h3>⚖️ 통제 변인</h3><div class="zone-sub">비교가 공정하도록 같게 유지하는 조건</div><div class="var-list" id="ctrlList"></div></div>
+      </div>
+    </div>
+    <div class="tip">기본값으로 미리 정해진 변인은 없습니다. 모든 카드를 학생이 직접 분류한 뒤 아래 버튼을 누르세요. 선택한 조작·종속·통제 변인에 해당하는 장치만 프로그램이 연결합니다. <b>잘못 분류한 변인은 장치 구성에도 그대로 영향을 줍니다.</b></div>
+    <div class="row"><button class="btn secondary" onclick="go(1)">← 이전</button><button class="btn primary" onclick="connectDesignFromVariables()">변인 설계 완료 · 장치 연결하기 →</button></div>
+
+    <div id="autoApparatusArea" class="hidden integrated-block">
+      <h3 class="integrated-subtitle">② 변인 설계와 연결된 실험 장치</h3>
+      <div class="note" style="margin-bottom:10px">학생이 직접 분류한 변인만 읽어 필요한 장치를 자동 연결하고, 가상의 과학 삽화 형태로 시각화합니다. 후보 풀에 남겨 둔 변인과 연결된 장치는 표시하지 않습니다. 아래 장치 목록과 그림을 함께 비교해 보세요.</div>
+      <div class="design-layout auto-layout">
+        <div class="equip-palette auto-summary">
+          <h3>설계 연결 요약</h3>
+          <div id="autoDesignSummary"></div>
+          <div class="row"><button class="btn secondary" onclick="editIntegratedVariables()">← 변인 다시 수정하기</button></div>
+        </div>
+        <div class="board-wrap">
+          <div class="board-head"><b>내 변인 설계로 자동 구성된 가상 실험 장치</b><span class="note" id="boardProgress">배치한 장치: 0개</span></div>
+          <div class="apparatus-board virtual-board" id="board" aria-label="변인 설계에 따라 자동으로 달라지는 가상 실험 장치"></div>
+        </div>
+      </div>
+
+      <div id="measurementPlan" class="integrated-block">
+        <h3 class="integrated-subtitle">③ 측정 계획 정하기</h3>
+        <div class="guide">장치 구성을 확인한 뒤 실제 비교가 가능하도록 측정 계획을 정하세요. <b>바꿀 환경요인의 단계 수, 각 조건의 측정 시간, 반복 횟수</b>는 4단계 가상 실험에 그대로 반영됩니다.</div>
+        <div class="grid3 measurement-grid">
+          <div class="field"><label>환경요인을 몇 단계로 바꿀까?</label><select id="levels"><option value="">선택</option><option value="3">3단계</option><option value="4">4단계</option><option value="5">5단계</option></select></div>
+          <div class="field"><label>각 조건의 측정 시간</label><select id="duration"><option value="">선택</option><option value="3">3분</option><option value="5">5분</option><option value="10">10분</option></select></div>
+          <div class="field"><label>각 조건의 반복 측정 횟수</label><select id="repeat"><option value="">선택</option><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="5">5회</option></select></div>
+        </div>
+        <div class="field"><label>측정 과정에서 특히 주의할 점</label><textarea id="safety" placeholder="예: 각 조건에서 같은 시간 동안 측정한다, 센서를 같은 위치에 둔다 등"></textarea></div>
+        <div class="row"><button class="btn secondary" onclick="editIntegratedVariables()">← 변인 설계 수정</button><button class="btn success" onclick="review()">설계 완료 · 점검하기 ✓</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="s3"></section>
+  <section class="card hidden" id="s4"></section>
+
+  <section class="card hidden" id="s5">
+    <h2>3단계 · 나의 실험 설계 점검</h2>
+    <div class="guide">광합성의 정답을 알려주는 단계가 아닙니다. <b>실험 결과를 해석할 수 있는 구조로 설계되었는지</b> 점검합니다. 부족한 점이 있어도 바로 4단계에서 실행해 볼 수 있습니다.</div>
+    <div class="field"><label>설계 완성도</label><div class="meter"><div id="bar"></div></div><div id="scoreText" class="note"></div></div>
+    <div id="feedback"></div>
+    <div class="card" style="background:#f8fbff"><h2>📋 현재 설계 요약</h2><div id="summary"></div></div>
+    <div class="field"><label>점검 후 내가 수정하고 싶은 점</label><textarea id="revision" placeholder="점검 내용을 보고 바꾸고 싶은 점을 적어 보세요. 바로 실행해 본 뒤 수정해도 됩니다."></textarea></div>
+    <div class="row"><button class="btn secondary" onclick="go(2)">← 실험 설계 수정</button><button class="btn purple" onclick="prepareSimulation()">4단계: 이 설계 그대로 실행 →</button><button class="btn danger" onclick="resetAll()">처음부터 다시 설계</button></div>
+  </section>
+
+  <section class="card hidden" id="s6">
+    <h2>4단계 · 내가 설계한 실험을 가상으로 실행해 보자</h2>
+    <div class="guide">시뮬레이션은 <b>학생이 현재 선택한 변인, 측정 방법, 반복 횟수와 자동 연결된 장치</b>를 바탕으로 실행됩니다. 설계가 불완전하면 데이터가 거의 변하지 않거나, 흔들리거나, 서로 다른 원인이 섞여 해석하기 어려울 수 있습니다.</div>
+    <div class="sim-grid">
+      <div class="sim-lab">
+        <div class="sim-status"><div class="stat"><span>탐구 요인</span><b id="simFactor">-</b></div><div class="stat"><span>반복</span><b id="simRepeat">-</b></div><div class="stat"><span>측정</span><b id="simMeasure">-</b></div></div>
+        <div class="sim-apparatus" id="simApparatus"></div>
+        <div class="row"><button class="btn success" id="runBtn" onclick="runSimulation()">▶ 실험 실행</button><button class="btn secondary" onclick="resetSimulation()">측정 결과 초기화</button></div>
+        <div id="runMessage" class="tip">설계한 장치와 측정 방법을 확인한 뒤 실험을 실행해 보세요.</div>
+      </div>
+      <div class="result-panel" id="resultPanel">
+        <div class="result-head">
+          <div>
+            <h3>📈 실험 결과 그래프</h3>
+            <div class="graph-note">그래프는 화면 크기에 맞춰 비율을 유지하며 표시됩니다.</div>
+          </div>
+          <div class="graph-tools">
+            <button class="btn secondary" type="button" id="graphFocusBtn">그래프 크게 보기</button>
+            <button class="btn secondary" type="button" id="tableToggleBtn">측정표 접기</button>
+          </div>
+        </div>
+        <div class="graph-wrap" id="graphWrap"><canvas id="graph" width="1200" height="750"></canvas></div>
+        <div class="table-wrap" id="tableWrap"><table><thead><tr><th>종속 변인</th><th>조건</th><th>반복</th><th>측정값</th><th>평균</th></tr></thead><tbody id="dataBody"><tr><td colspan="5">아직 측정하지 않았습니다.</td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="reflection">
+      <h3 style="margin-top:0">🧠 결과로 설계를 되돌아보기</h3>
+      <div class="field"><label>그래프와 측정값에서 어떤 특징이 보이나요?</label><textarea id="obs" placeholder="결과의 모양, 차이, 흔들림, 예상과 다른 점 등을 직접 기록해 보세요."></textarea></div>
+      <div class="field"><label>이 결과만으로 탐구 문제에 답하기 충분한가요? 왜 그렇게 생각하나요?</label><textarea id="infer" placeholder="설계의 장점 또는 문제점을 결과와 연결하여 설명해 보세요."></textarea></div>
+      <div class="field"><label>실험을 다시 설계한다면 무엇을 바꾸겠나요?</label><textarea id="redesign" placeholder="변인, 측정 방법, 장치, 반복 횟수 중 바꾸고 싶은 점을 적어 보세요."></textarea></div>
+    </div>
+    <div class="row"><button class="btn secondary" onclick="go(5)">← 설계 점검으로</button><button class="btn primary" onclick="go(2)">변인 설계부터 수정하기</button><button class="btn success" onclick="go(2)">실험 설계 수정하기</button></div>
+  </section>
+
+  <div class="footer">좋은 실험은 ‘원하는 결과’를 만드는 실험이 아니라, <b>한 가지 원인의 영향을 공정하게 검증하고 다른 사람이 다시 해도 비슷한 결론을 얻을 수 있는 실험</b>입니다.</div>
+</main>
+<script>
+const VARS=[
+ {id:'light',name:'빛의 세기'}, {id:'co2',name:'이산화 탄소 농도'}, {id:'temp',name:'온도'},
+ {id:'o2',name:'산소 농도의 변화'}, {id:'co2change',name:'이산화 탄소 농도의 변화'},
+ {id:'plantType',name:'식물의 종류'}, {id:'leafArea',name:'잎의 양(잎 면적)'}, {id:'water',name:'물의 양'},
+ {id:'container',name:'용기의 크기'}, {id:'time',name:'측정 시간'}, {id:'lampColor',name:'빛의 색'}
+];
+const EQUIP=[
+ {id:'plant',name:'식물',ico:'🪴'}, {id:'chamber',name:'투명 밀폐 용기',ico:'🫙'}, {id:'lamp',name:'LED 전등',ico:'💡'},
+ {id:'o2sensor',name:'산소 센서',ico:'🔵'}, {id:'co2sensor',name:'CO₂ 센서',ico:'🟢'}, {id:'thermometer',name:'온도 센서',ico:'🌡️'},
+ {id:'tempControl',name:'온도 조절 장치',ico:'♨️'}, {id:'co2Control',name:'CO₂ 농도 조절 장치',ico:'☁️'}, {id:'ruler',name:'거리 눈금자',ico:'📏'},
+ {id:'timer',name:'타이머/스마트 기기',ico:'⏱️'}, {id:'water',name:'물 공급 장치',ico:'💧'}
+];
+const FACTOR_CONFIG={
+ '빛의 세기':{id:'light',unit:'상대 빛 세기',values:[10,30,60,90,120],manip:['lamp','ruler'],label:'LED 전등의 거리/세기',rate:v=>8.5*(1-Math.exp(-v/38))},
+ '이산화 탄소 농도':{id:'co2',unit:'CO₂ (ppm)',values:[200,400,700,1000,1400],manip:['co2Control'],label:'CO₂ 농도 조절',rate:v=>9.0*(1-Math.exp(-v/430))},
+ '온도':{id:'temp',unit:'온도 (°C)',values:[10,20,30,40,50],manip:['tempControl','thermometer'],label:'가열·냉각 조절',rate:v=>9*Math.exp(-Math.pow((v-30)/13,2))}
+};
+const ENV_IDS=['light','co2','temp'];
+let svgSerial=0;
+let factor=''; let selectedVar=null; let selectedEquip=null; let placed=[]; let simResults=null;
+const roleMap={pool:'poolList',ind:'indList',dep:'depList',ctrl:'ctrlList'};
+const roleState={}; VARS.forEach(v=>roleState[v.id]='pool');
+
+function factorCfg(){return FACTOR_CONFIG[factor]||null;}
+function reconcileFactorDesign(){
+ // 1단계의 탐구 요인은 '정답 카드'를 자동 배치하지 않습니다.
+ // 학생이 2단계에서 모든 변인을 직접 분류하도록 현재 배치를 그대로 유지합니다.
+}
+function applyFactorSelection(nextFactor){
+ factor=nextFactor;
+ renderVars(); renderBoardGuide(); syncConnectedDesign(); resetSimulation(false);
+}
+function init(){renderVars();setupDropzones();setupBoard();renderBoardGuide();renderBoard();drawEmptyGraph();}
+function renderVars(){Object.values(roleMap).forEach(id=>document.getElementById(id).innerHTML='');VARS.forEach(v=>{const el=document.createElement('div');el.className='var-card';el.draggable=true;el.dataset.id=v.id;el.textContent=v.name;el.addEventListener('dragstart',e=>{selectedVar=v.id;el.classList.add('dragging');e.dataTransfer.setData('text/plain',v.id)});el.addEventListener('dragend',()=>el.classList.remove('dragging'));el.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){document.querySelectorAll('.var-card').forEach(x=>x.classList.remove('selected'));selectedVar=v.id;el.classList.add('selected')}});document.getElementById(roleMap[roleState[v.id]]).appendChild(el)});}
+function setupDropzones(){
+ document.querySelectorAll('.dropzone').forEach(z=>{
+  const moveToRole=(id,role)=>{
+   if(!id)return;
+   if(role==='dep' && roleState[id]!=='dep' && varsIn('dep').length>=2){
+    alert('종속 변인은 1개 또는 2개까지 선택할 수 있습니다.');
+    return;
+   }
+   roleState[id]=role; selectedVar=null; renderVars(); syncConnectedDesign();
+  };
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('hover')});
+  z.addEventListener('dragleave',()=>z.classList.remove('hover'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('hover');const id=e.dataTransfer.getData('text/plain')||selectedVar;moveToRole(id,z.dataset.role)});
+  z.addEventListener('pointerup',e=>{if(e.target.closest('.var-card'))return;if(selectedVar)moveToRole(selectedVar,z.dataset.role)});
+ });
+}
+
+function checkStage2(){
+ const panel=document.getElementById('stage2Check');
+ const list=document.getElementById('stage2CheckList');
+ const summary=document.getElementById('stage2CheckSummary');
+ const ind=varsIn('ind'),dep=varsIn('dep'),ctrl=varsIn('ctrl');
+ const factorId=factorCfg()?.id;
+ const depCandidates=new Set(['o2','co2change']);
+ const selectedDep=dep.filter(v=>depCandidates.has(v.id));
+ const recommendedControls=['plantType','leafArea','water','time',...(['light','co2','temp'].filter(x=>x!==factorId))];
+ const ctrlIds=new Set(ctrl.map(v=>v.id));
+ const checks=[
+   ['1단계에서 선택한 환경요인이 조작 변인으로 설정되어 있다.',!!factorId&&ind.length===1&&ind[0].id===factorId],
+   ['광합성의 변화를 확인할 수 있는 측정값을 종속 변인으로 1개 또는 2개 선택했다.',selectedDep.length>=1&&selectedDep.length<=2&&dep.length===selectedDep.length],
+   ['조작 변인으로 정한 환경요인을 통제 변인에 동시에 넣지 않았다.',!!factorId&&!ctrlIds.has(factorId)],
+   ['조작하지 않는 주요 조건을 통제 변인으로 충분히 고려했다.',recommendedControls.filter(id=>ctrlIds.has(id)).length>=4],
+   ['한 카드가 여러 역할을 동시에 맡지 않도록 분류했다.',true]
+ ];
+ const ok=checks.filter(x=>x[1]).length;
+ summary.innerHTML=`<b>탐구 주제:</b> ${factor||'아직 선택하지 않음'}<br><b>현재 조작 변인:</b> ${names('ind')}<br><b>현재 종속 변인:</b> ${names('dep')}<br><b>현재 통제 변인:</b> ${names('ctrl')}<br><br><b>${checks.length}개 점검 항목 중 ${ok}개가 확인되었습니다.</b> 부족한 항목이 있어도 수정하거나, 그대로 다음 단계로 진행한 뒤 실제 결과를 통해 문제를 확인할 수 있습니다.`;
+ list.innerHTML=checks.map(([t,good])=>`<div class="var-check-item ${good?'good':'caution'}">${good?'✓':'△'} ${t}${good?'':' — 현재 배치를 다시 살펴보세요.'}</div>`).join('');
+ panel.classList.remove('hidden');
+ document.getElementById('varEditButtons').classList.add('hidden');
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function editStage2(){document.getElementById('stage2Check').classList.add('hidden');document.getElementById('varEditButtons').classList.remove('hidden');}
+
+function inferredMeasuresFromVariables(){
+ const dep=varsIn('dep');
+ const measures=[];
+ if(dep.some(v=>v.id==='o2'))measures.push('o2');
+ if(dep.some(v=>v.id==='co2change'))measures.push('co2');
+ return measures.slice(0,2);
+}
+function inferredMeasureFromVariables(){return inferredMeasuresFromVariables()[0]||'';}
+function measureName(key){return {o2:'산소 농도의 변화',co2:'이산화 탄소 농도의 변화'}[key]||'미선택'}
+function measureDisplayName(key){return {o2:'산소 농도 증가량',co2:'이산화 탄소 농도 감소량'}[key]||'측정값'}
+function measureUnit(key){return key==='o2'||key==='co2'?'ppm':''}
+function autoBuildApparatus(){
+ const ind=varsIn('ind'),dep=varsIn('dep'),ctrl=varsIn('ctrl');
+ const ids=new Set();
+ const factorId=factorCfg()?.id;
+ const measures=inferredMeasuresFromVariables();
+ const measure=measures[0]||'';
+ let m=document.getElementById('measure');
+ if(!m){m=document.createElement('input');m.type='hidden';m.id='measure';document.body.appendChild(m)}
+ m.value=measure;
+ const assigned=new Set([...ind,...dep,...ctrl].map(v=>v.id));
+ const indIds=new Set(ind.map(v=>v.id));
+ const ctrlIds=new Set(ctrl.map(v=>v.id));
+
+ // 종속 변인으로 실제 선택한 값에 필요한 센서만 연결한다.
+ if(measures.includes('o2'))ids.add('o2sensor');
+ if(measures.includes('co2'))ids.add('co2sensor');
+
+ // 조작 변인으로 직접 배치한 환경요인에 필요한 조절 장치만 연결한다.
+ if(indIds.has('light')){ids.add('lamp');ids.add('ruler')}
+ if(indIds.has('co2')){ids.add('co2Control')}
+ if(indIds.has('temp')){ids.add('tempControl');ids.add('thermometer')}
+
+ // 통제 변인으로 직접 선택한 조건에 필요한 유지·확인 장치만 연결한다.
+ if(ctrlIds.has('light')){ids.add('lamp');ids.add('ruler')}
+ if(ctrlIds.has('co2')){ids.add('co2Control')}
+ if(ctrlIds.has('temp')){ids.add('tempControl');ids.add('thermometer')}
+ if(ctrlIds.has('time'))ids.add('timer');
+ if(ctrlIds.has('water')){ids.add('water');ids.add('plant')}
+ if(ctrlIds.has('container'))ids.add('chamber');
+ if(ctrlIds.has('plantType')||ctrlIds.has('leafArea'))ids.add('plant');
+ if(ctrlIds.has('lampColor'))ids.add('lamp');
+
+ // 조작/종속 쪽에 식물·용기 관련 조건을 잘못 놓더라도 학생이 선택한 변인과의 연결은 그대로 보여 준다.
+ if(assigned.has('plantType')||assigned.has('leafArea'))ids.add('plant');
+ if(assigned.has('container'))ids.add('chamber');
+ if(assigned.has('water')){ids.add('water');ids.add('plant')}
+ if(assigned.has('time'))ids.add('timer');
+ if(assigned.has('lampColor'))ids.add('lamp');
+
+ const positions={
+  chamber:{slot:'chamber',xp:19,yp:20}, plant:{slot:'plant',xp:39,yp:52},
+  o2sensor:{slot:'measure',xp:34,yp:14}, co2sensor:{slot:measures.includes('o2')?'extra':'measure',xp:53,yp:14},
+  lamp:{slot:'manip',xp:79,yp:28}, co2Control:{slot:'manip',xp:79,yp:28}, tempControl:{slot:'manip',xp:79,yp:28},
+  thermometer:{slot:'extra',xp:53,yp:14}, ruler:{slot:'extra',xp:53,yp:32}, timer:{slot:'extra',xp:53,yp:46}, water:{slot:'extra',xp:53,yp:60}
+ };
+ placed=[];
+ ids.forEach(id=>{const q=positions[id]||{slot:null,xp:50,yp:50};placed.push({uid:id+'_auto',id,xp:q.xp,yp:q.yp,slot:q.slot})});
+ renderBoardGuide();renderBoard();
+ const issue=[];
+ if(ind.length!==1)issue.push('조작 변인이 한 가지로 정해지지 않았습니다.');
+ if(factorId&&!ind.some(v=>v.id===factorId))issue.push('1단계에서 선택한 탐구 요인과 조작 변인이 일치하는지 확인해 보세요.');
+ if(measures.length===0)issue.push('산소 또는 이산화 탄소의 변화를 종속 변인으로 선택하지 않아 측정 센서가 연결되지 않았습니다.');
+ if(!assigned.has('plantType')&&!assigned.has('leafArea')&&!assigned.has('water'))issue.push('식물과 관련된 조건을 변인으로 고려하지 않아 식물 장치가 표시되지 않습니다.');
+ if(!assigned.has('container'))issue.push('용기의 크기를 변인으로 고려하지 않아 밀폐 용기가 표시되지 않습니다.');
+ const summary=document.getElementById('autoDesignSummary');
+ summary.innerHTML=`<div class="check ${issue.length?'warn':'ok'}"><b>조작 변인</b><br>${names('ind')}</div><div class="check"><b>종속 변인</b><br>${names('dep')}</div><div class="check"><b>통제 변인</b><br>${names('ctrl')}</div><div class="check"><b>현재 선택한 변인과 연결된 장치</b><br>${placed.map(p=>EQUIP.find(e=>e.id===p.id)?.name).filter(Boolean).join(', ')||'연결된 장치 없음'}</div>${issue.map(x=>`<div class="check warn">△ ${x}</div>`).join('')}`;
+}
+function connectDesignFromVariables(){
+ autoBuildApparatus();
+ const area=document.getElementById('autoApparatusArea');area.classList.remove('hidden');
+ area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editIntegratedVariables(){
+ document.getElementById('autoApparatusArea').classList.add('hidden');
+ document.getElementById('s2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderEquip(){const list=document.getElementById('equipList');list.innerHTML='';EQUIP.forEach(e=>{const el=document.createElement('div');el.className='equip';el.draggable=true;el.dataset.id=e.id;el.innerHTML=`<span class="ico">${e.ico}</span><span class="etxt">${e.name}</span>`;el.addEventListener('dragstart',ev=>{selectedEquip=e.id;ev.dataTransfer.setData('text/plain',e.id)});el.addEventListener('pointerup',ev=>{if(ev.pointerType!=='mouse'){document.querySelectorAll('.equip').forEach(x=>x.classList.remove('selected'));selectedEquip=e.id;el.classList.add('selected')}});list.appendChild(el)});}
+function setupBoard(){
+ const b=document.getElementById('board');
+ b.addEventListener('dragover',e=>{e.preventDefault();const t=e.target.closest('.target-slot');document.querySelectorAll('.target-slot').forEach(x=>x.classList.remove('slot-hover'));if(t)t.classList.add('slot-hover')});
+ b.addEventListener('dragleave',e=>{if(!b.contains(e.relatedTarget))document.querySelectorAll('.target-slot').forEach(x=>x.classList.remove('slot-hover'))});
+ b.addEventListener('drop',e=>{e.preventDefault();document.querySelectorAll('.target-slot').forEach(x=>x.classList.remove('slot-hover'));const id=e.dataTransfer.getData('text/plain')||selectedEquip;if(!id)return;const r=b.getBoundingClientRect();const t=e.target.closest('.target-slot');placeEquip(id,e.clientX-r.left,e.clientY-r.top,t?.dataset.slot||null);selectedEquip=null;document.querySelectorAll('.equip').forEach(x=>x.classList.remove('selected'))});
+ b.addEventListener('pointerup',e=>{if(e.target.closest('.placed'))return;if(selectedEquip){const r=b.getBoundingClientRect();const t=e.target.closest('.target-slot');placeEquip(selectedEquip,e.clientX-r.left,e.clientY-r.top,t?.dataset.slot||null);selectedEquip=null;document.querySelectorAll('.equip').forEach(x=>x.classList.remove('selected'))}});
+}
+function slotCenter(slot){const map={chamber:[19,20],plant:[39,52],measure:[34,14],extra:[53,14],manip:[79,28]};return map[slot]||null}
+function placeEquip(id,x,y,slot=null){
+ const b=document.getElementById('board'),r=b.getBoundingClientRect();
+ if(slot){const c=slotCenter(slot);if(c){x=c[0]/100*r.width;y=c[1]/100*r.height}}
+ x=Math.max(6,Math.min(x-42,r.width-90));y=Math.max(6,Math.min(y-34,r.height-80));
+ // 한 장치를 여러 번 설치하지 않도록 기존 동일 장치 제거
+ placed=placed.filter(p=>p.id!==id);
+ const uid=id+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);placed.push({uid,id,xp:x/r.width*100,yp:y/r.height*100,slot:slot||null});renderBoard();
+}
+function renderBoardGuide(){
+ const measures=inferredMeasuresFromVariables();
+ const measTxt=measures.length?measures.map(measureDisplayName).join(' + '):'측정 장치';
+ const manipTxt=factorCfg()?factorCfg().label:'환경요인 조절 장치';
+ const m=document.querySelector('.target-slot[data-slot="measure"]');const a=document.querySelector('.target-slot[data-slot="manip"]');
+ if(m)m.textContent=measTxt;if(a)a.textContent=manipTxt;
+}
+function virtualApparatusSVG(deviceIds, compact=false){
+ const ids=new Set(deviceIds||[]);
+ const sid='va'+(++svgSerial), chamberG='chamberG'+sid, metalG='metalG'+sid, shadow='shadow'+sid;
+ const has=id=>ids.has(id), W=1280, H=650, parts=[];
+ const badge=(n,x,y,c='#176b52')=>`<g aria-hidden="true"><circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="${c}" stroke-width="4"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">${n}</text></g>`;
+ const wire=(x1,y1,x2,y2,c='#586b78')=>`<path d="M${x1} ${y1} C${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+ const controllerNeeded=has('lamp')||has('co2Control')||has('tempControl');
+ const ordered=['chamber','plant','o2sensor','co2sensor','thermometer','lamp','ruler','water','timer'].filter(id=>has(id));
+ const num=id=>ordered.indexOf(id)+1;
+ const hubNum=ordered.length+1;
+ const lightActive=has('lamp'), co2Active=has('co2Control'), tempActive=has('tempControl');
+ parts.push(`<defs><linearGradient id="${chamberG}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff" stop-opacity=".82"/><stop offset="1" stop-color="#d9f1eb" stop-opacity=".45"/></linearGradient><linearGradient id="${metalG}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9eef2"/><stop offset=".5" stop-color="#aebcc7"/><stop offset="1" stop-color="#f3f6f8"/></linearGradient><filter id="${shadow}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#263844" flood-opacity=".18"/></filter></defs>`);
+ parts.push(`<rect width="${W}" height="${H}" rx="18" fill="#f5fbfd"/><rect y="535" width="${W}" height="115" fill="#e8edef"/><line x1="0" y1="535" x2="${W}" y2="535" stroke="#ccd8dd" stroke-width="4"/>`);
+ if(has('chamber')){
+  parts.push(`<g filter="url(#${shadow})"><rect x="245" y="125" width="610" height="370" rx="38" fill="url(#${chamberG})" stroke="#7e9baa" stroke-width="10"/><rect x="225" y="100" width="650" height="58" rx="25" fill="url(#${metalG})" stroke="#708593" stroke-width="5"/><rect x="270" y="165" width="560" height="300" rx="26" fill="#fff" fill-opacity=".20" stroke="#fff" stroke-opacity=".8" stroke-width="4"/></g>${badge(num('chamber'),270,145,'#5c7e8e')}`);
+ }else parts.push(`<rect x="245" y="125" width="610" height="370" rx="38" fill="#fff" fill-opacity=".12" stroke="#d0a1a1" stroke-width="5" stroke-dasharray="14 12"/><text x="550" y="315" text-anchor="middle" font-size="24" font-weight="800" fill="#a85b5b">밀폐 용기 없음</text>`);
+ if(has('plant')) parts.push(`<g filter="url(#${shadow})"><ellipse cx="535" cy="468" rx="82" ry="18" fill="#27353a" opacity=".18"/><path d="M480 449 L590 449 L573 507 L497 507 Z" fill="#314c38" stroke="#1e3827" stroke-width="4"/><rect x="485" y="435" width="100" height="20" rx="10" fill="#47644b"/><g stroke="#3f7f46" stroke-width="7" stroke-linecap="round"><path d="M535 439 Q525 382 498 345"/><path d="M535 435 Q556 385 583 349"/><path d="M533 432 Q535 367 539 319"/><path d="M531 427 Q502 391 471 382"/><path d="M538 427 Q568 396 605 387"/></g><g fill="#56a85d" stroke="#32733a" stroke-width="3"><ellipse cx="493" cy="342" rx="38" ry="19" transform="rotate(25 493 342)"/><ellipse cx="582" cy="347" rx="40" ry="20" transform="rotate(-25 582 347)"/><ellipse cx="539" cy="314" rx="31" ry="18" transform="rotate(-4 539 314)"/><ellipse cx="471" cy="380" rx="34" ry="18" transform="rotate(18 471 380)"/><ellipse cx="607" cy="384" rx="35" ry="18" transform="rotate(-17 607 384)"/></g></g>${badge(num('plant'),615,448,'#4b9961')}`);
+ if(has('o2sensor')) parts.push(`<g filter="url(#${shadow})">${wire(445,94,445,220)}<rect x="414" y="65" width="62" height="130" rx="25" fill="#26343c"/><rect x="420" y="80" width="50" height="82" rx="20" fill="#177dd1"/><circle cx="445" cy="177" r="10" fill="#65d4ff"/><line x1="445" y1="195" x2="445" y2="268" stroke="#28343b" stroke-width="7"/></g>${badge(num('o2sensor'),404,81,'#177dd1')}`);
+ if(has('co2sensor')) parts.push(`<g filter="url(#${shadow})">${wire(645,94,645,220)}<rect x="614" y="65" width="62" height="130" rx="25" fill="#26343c"/><rect x="620" y="80" width="50" height="82" rx="20" fill="#35a853"/><circle cx="645" cy="177" r="10" fill="#88ef9d"/><line x1="645" y1="195" x2="645" y2="268" stroke="#28343b" stroke-width="7"/></g>${badge(num('co2sensor'),685,81,'#35a853')}`);
+ if(has('thermometer')) parts.push(`<g filter="url(#${shadow})"><rect x="758" y="220" width="32" height="185" rx="15" fill="#fff" stroke="#617d8c" stroke-width="4"/><rect x="769" y="248" width="10" height="120" rx="5" fill="#e85a4f"/><circle cx="774" cy="384" r="18" fill="#e85a4f" stroke="#617d8c" stroke-width="4"/><g stroke="#77909b" stroke-width="2">${[265,295,325,355].map(y=>`<line x1="787" y1="${y}" x2="801" y2="${y}"/>`).join('')}</g></g>${badge(num('thermometer'),812,238,'#cf675b')}`);
+ if(has('lamp')){
+  parts.push(`<g filter="url(#${shadow})"><rect x="1082" y="208" width="24" height="282" rx="12" fill="#536b78"/><rect x="1037" y="480" width="112" height="24" rx="12" fill="#405661"/><circle cx="1094" cy="240" r="25" fill="#6f8793" stroke="#405661" stroke-width="5"/><path d="M1094 240 L1034 176" stroke="#6f8793" stroke-width="18" stroke-linecap="round"/><g transform="translate(965 102)"><rect x="0" y="0" width="145" height="100" rx="24" fill="#f4f7f8" stroke="#607580" stroke-width="6"/><rect x="14" y="14" width="117" height="72" rx="16" fill="#fff0a8" stroke="#d6b54d" stroke-width="3"/>${Array.from({length:15},(_,i)=>{const cx=30+(i%5)*23,cy=30+Math.floor(i/5)*22;return `<circle cx="${cx}" cy="${cy}" r="6" fill="#fff9d7"/>`}).join('')}</g></g>${badge(num('lamp'),1136,116,'#b68b20')}`);
+  if(has('ruler')) parts.push(`<g><rect x="855" y="330" width="172" height="30" rx="8" fill="#f6dc73" stroke="#a98220" stroke-width="3"/>${Array.from({length:16},(_,i)=>`<line x1="${863+i*10}" y1="333" x2="${863+i*10}" y2="${i%5===0?354:347}" stroke="#5f502b" stroke-width="2"/>`).join('')}</g>${badge(num('ruler'),865,385,'#a98220')}`);
+ }
+ if(has('water')) parts.push(`<g filter="url(#${shadow})"><rect x="145" y="345" width="105" height="135" rx="22" fill="#dff5ff" stroke="#5f9db2" stroke-width="5"/><path d="M155 410 Q197 388 240 410 V465 H155 Z" fill="#69c9ed" opacity=".72"/><path d="M250 385 C300 385 316 415 365 421" fill="none" stroke="#5f9db2" stroke-width="6"/></g>${badge(num('water'),135,463,'#5f9db2')}`);
+ if(has('timer')) parts.push(`<g filter="url(#${shadow})"><rect x="630" y="510" width="180" height="102" rx="18" fill="#25323b"/><rect x="646" y="525" width="148" height="62" rx="8" fill="#dff8ef"/><text x="720" y="564" text-anchor="middle" font-size="26" font-weight="900" fill="#237a62">10:00</text></g>${badge(num('timer'),828,556,'#457b6b')}`);
+
+ // 하나의 통합 환경 조절 장치: LED / 온도 / CO₂를 한 패널에서 함께 표시한다.
+ if(controllerNeeded){
+  const activeStyle=(active)=>active?{bg:'#e9f8ef',line:'#3d9a65',txt:'#1d6d45',led:'#47b86e'}:{bg:'#f2f5f6',line:'#a9b7be',txt:'#788991',led:'#cbd4d8'};
+  const L=activeStyle(lightActive), T=activeStyle(tempActive), C=activeStyle(co2Active);
+  parts.push(`<g filter="url(#${shadow})">
+    <rect x="875" y="405" width="360" height="205" rx="30" fill="#f8fbfc" stroke="#5d7480" stroke-width="6"/>
+    <rect x="899" y="425" width="312" height="34" rx="12" fill="#263943"/>
+    <text x="1055" y="448" text-anchor="middle" font-size="17" font-weight="900" fill="#eaf4f7">환경 조건 통합 조절기</text>
+    <g transform="translate(897 474)"><rect width="96" height="104" rx="16" fill="${L.bg}" stroke="${L.line}" stroke-width="3"/><text x="48" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="${L.txt}">LED</text><text x="48" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="${L.txt}">${lightActive?'빛 세기':'고정/대기'}</text><rect x="17" y="66" width="62" height="9" rx="5" fill="#d7e2e7"/><rect x="17" y="66" width="${lightActive?45:10}" height="9" rx="5" fill="${L.led}"/><circle cx="${lightActive?62:27}" cy="70.5" r="8" fill="#fff" stroke="${L.line}" stroke-width="2"/><circle cx="48" cy="88" r="6" fill="${L.led}"/></g>
+    <g transform="translate(1007 474)"><rect width="96" height="104" rx="16" fill="${T.bg}" stroke="${T.line}" stroke-width="3"/><text x="48" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="${T.txt}">온도</text><text x="48" y="55" text-anchor="middle" font-size="19" font-weight="900" fill="${T.txt}">${tempActive?'25°C':'고정'}</text><g transform="translate(19 69)"><circle cx="12" cy="12" r="10" fill="${tempActive?'#69bde9':'#cbd4d8'}"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2"/></g><g transform="translate(53 69)"><circle cx="12" cy="12" r="10" fill="${tempActive?'#f28a72':'#cbd4d8'}"/><path d="M8 12h8" stroke="#fff" stroke-width="2"/></g></g>
+    <g transform="translate(1117 474)"><rect width="96" height="104" rx="16" fill="${C.bg}" stroke="${C.line}" stroke-width="3"/><text x="48" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="${C.txt}">CO₂</text><text x="48" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="${C.txt}">${co2Active?'700 ppm':'고정/대기'}</text><circle cx="31" cy="77" r="15" fill="#fff" stroke="${C.line}" stroke-width="3"/><path d="M31 77 L40 69" stroke="${C.txt}" stroke-width="3" stroke-linecap="round"/><circle cx="67" cy="77" r="7" fill="${C.led}"/></g>
+  </g>${badge(hubNum,1221,418,'#4f7d69')}`);
+ }
+ if(!ordered.length&&!controllerNeeded) parts.push(`<text x="640" y="325" text-anchor="middle" font-size="26" font-weight="800" fill="#789">연결된 장치가 없습니다.</text>`);
+ return `<svg class="virtual-apparatus-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="학생이 선택한 변인에 따라 자동으로 구성된 가상 광합성 실험 장치. 환경 조절은 LED, 온도, 이산화 탄소가 하나의 통합 조절 패널에 함께 표시됩니다.">${parts.join('')}</svg>`;
+}
+function renderVirtualApparatus(target, ids){
+ const el=typeof target==='string'?document.getElementById(target):target;
+ if(!el)return;
+ const idset=new Set(ids||[]);
+ const controllerNeeded=idset.has('lamp')||idset.has('co2Control')||idset.has('tempControl');
+ const ordered=['chamber','plant','o2sensor','co2sensor','thermometer','lamp','ruler','water','timer'].filter(id=>idset.has(id));
+ const info={
+  chamber:'외부 공기와의 기체 교환을 줄여 조건을 일정하게 합니다.',
+  plant:'광합성을 하는 실험 재료입니다.',
+  o2sensor:'종속 변인으로 선택했을 때 산소 농도의 변화를 측정합니다.',
+  co2sensor:'종속 변인으로 선택했을 때 이산화 탄소 농도의 변화를 측정합니다.',
+  thermometer:'온도를 조작하거나 통제할 때 실제 온도를 확인합니다.',
+  lamp:'식물에 빛을 공급하는 LED 광원입니다.',
+  ruler:'빛의 세기를 거리로 조절할 때 전등과 식물 사이의 거리를 확인합니다.',
+  water:'식물에 공급되는 물의 양을 일정하게 유지합니다.',
+  timer:'측정 시간과 반복 측정을 기록합니다.'
+ };
+ const legendParts=ordered.map((id,i)=>{const e=EQUIP.find(x=>x.id===id);return `<div class="virtual-legend-item"><span class="virtual-legend-num">${i+1}</span><div class="virtual-legend-text"><b>${e?.name||id}</b><span>${info[id]||''}</span></div></div>`});
+ if(controllerNeeded){
+   const active=[];
+   if(idset.has('lamp'))active.push('LED 빛 세기');
+   if(idset.has('tempControl'))active.push('온도');
+   if(idset.has('co2Control'))active.push('CO₂ 농도');
+   legendParts.push(`<div class="virtual-legend-item"><span class="virtual-legend-num">${ordered.length+1}</span><div class="virtual-legend-text"><b>통합 환경 조절 장치</b><span>LED·온도·CO₂를 하나의 장치에서 함께 표시하며, 현재 설계에서 사용하는 항목은 <b>${active.join(' · ')||'없음'}</b>입니다. 나머지 채널은 고정/대기 상태로 표시됩니다.</span></div></div>`);
+ }
+ el.innerHTML=virtualApparatusSVG(ids)+`<div class="virtual-device-legend" aria-label="실험 장치 설명">${legendParts.join('')||'<div class="note">연결된 장치가 없습니다.</div>'}</div><div class="controller-note">환경 조절기는 하나의 장치에 <b>LED · 온도 · CO₂</b> 세 채널을 함께 표시합니다. 단, 실제 실험에서 변화시키거나 통제하도록 선택한 채널만 활성 상태로 표현됩니다.</div>`;
+}
+function syncConnectedDesign(){
+ const area=document.getElementById('autoApparatusArea');
+ if(area && !area.classList.contains('hidden')) autoBuildApparatus();
+}
+function renderBoard(){
+ const b=document.getElementById('board');
+ if(!b)return;
+ renderVirtualApparatus(b, placed.map(p=>p.id));
+ const progress=document.getElementById('boardProgress');
+ if(progress)progress.textContent=`자동 연결 장치: ${placed.length}개`;
+}
+
+function makeMovable(el,p,b){let moving=false,offX=0,offY=0;el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('del'))return;moving=true;el.classList.add('active');el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();offX=e.clientX-r.left;offY=e.clientY-r.top;e.preventDefault()});el.addEventListener('pointermove',e=>{if(!moving)return;const br=b.getBoundingClientRect();let x=e.clientX-br.left-offX,y=e.clientY-br.top-offY;x=Math.max(0,Math.min(x,br.width-el.offsetWidth));y=Math.max(0,Math.min(y,br.height-el.offsetHeight));el.style.left=x/br.width*100+'%';el.style.top=y/br.height*100+'%';p.xp=x/br.width*100;p.yp=y/br.height*100;p.slot=null});el.addEventListener('pointerup',()=>{moving=false;el.classList.remove('active');renderBoard()});el.addEventListener('pointercancel',()=>{moving=false;el.classList.remove('active')});}
+function clearBoard(){placed=[];renderBoard()}
+
+function go(n){document.querySelectorAll('main>section.card').forEach(x=>x.classList.add('hidden'));document.getElementById('s'+n).classList.remove('hidden');document.querySelectorAll('.step').forEach(x=>x.classList.toggle('on',+x.dataset.s===n));if(n===2){renderVars();}if(n===2&&document.getElementById('autoApparatusArea')&&!document.getElementById('autoApparatusArea').classList.contains('hidden')){autoBuildApparatus();}window.scrollTo({top:0,behavior:'smooth'});if(n===6)prepareSimulation();}
+const val=id=>(document.getElementById(id)?.value||'').trim();
+document.querySelectorAll('.choice').forEach(x=>x.onclick=()=>{document.querySelectorAll('.choice').forEach(y=>y.classList.remove('sel'));x.classList.add('sel');applyFactorSelection(x.dataset.v);});
+// 상단 단계 탭: 언제든 원하는 단계로 돌아가 현재 설계를 확인·수정할 수 있습니다.
+document.querySelectorAll('.step[data-s]').forEach(tab=>{
+ tab.addEventListener('click',()=>go(+tab.dataset.s));
+});
+
+function varsIn(role){return VARS.filter(v=>roleState[v.id]===role)}
+function names(role){return varsIn(role).map(v=>v.name).join(', ')||'미선택'}
+function hasEquip(id){return placed.some(p=>p.id===id)}
+
+function review(){
+ autoBuildApparatus();
+ const ind=varsIn('ind'),dep=varsIn('dep'),ctrl=varsIn('ctrl');
+ const factorId=factorCfg()?.id;
+ const depIds=dep.map(x=>x.id);
+ const measures=inferredMeasuresFromVariables();
+ const expectedIds=measures.map(m=>({o2:'o2',co2:'co2change'}[m]));
+ const apparatusMeasureOk=measures.length>=1&&measures.length<=2&&measures.every(m=>m==='o2'?hasEquip('o2sensor'):hasEquip('co2sensor'));
+ const manipHardware=factorCfg()?factorCfg().manip.every(id=>hasEquip(id)):false;
+ const core=[
+  ['탐구할 환경요인을 선택했나요?',!!factor],
+  ['탐구 문제와 가설을 작성했나요?',val('question').length>8&&val('hypothesis').length>10],
+  ['조작 변인을 한 가지로 정했나요?',ind.length===1],
+  ['처음 선택한 환경요인이 조작 변인에 포함되어 있나요?',!!factorId&&ind.some(x=>x.id===factorId)],
+  ['광합성의 변화를 나타내는 종속 변인을 1개 또는 2개 선택했나요?',measures.length>=1&&measures.length<=2&&expectedIds.every(id=>depIds.includes(id))],
+  ['통제 변인을 두 가지 이상 고려했나요?',ctrl.length>=2],
+  ['측정 단계·시간·반복 횟수를 정했나요?',!!val('levels')&&!!val('duration')&&!!val('repeat')],
+  ['식물과 실험 용기를 장치에 배치했나요?',hasEquip('plant')&&hasEquip('chamber')],
+  ['선택한 모든 종속 변인에 맞는 측정 장치를 배치했나요?',apparatusMeasureOk],
+  ['선택한 환경요인을 실제로 변화시킬 장치를 배치했나요?',manipHardware],
+ ];
+ const ok=core.filter(x=>x[1]).length,p=Math.round(ok/core.length*100);document.getElementById('bar').style.width=p+'%';document.getElementById('scoreText').textContent=`${core.length}개 설계 요소 중 ${ok}개가 확인되었습니다. (${p}%)`;
+ let fb=core.map(x=>`<div class="check ${x[1]?'ok':'need'}">${x[1]?'✓':'△'} ${x[0]} ${x[1]?'':'— 실행 결과를 해석할 때 이 점이 어떤 영향을 주는지 확인해 보세요.'}</div>`).join('');
+ if(ind.length>1)fb+=`<div class="check warn">⚠ 조작 변인이 ${ind.length}개입니다. 여러 조건이 동시에 바뀌면 어떤 원인이 결과를 만들었는지 구분하기 어려울 수 있습니다.</div>`;
+ document.getElementById('feedback').innerHTML=fb;
+ const eqNames=placed.map(p=>EQUIP.find(e=>e.id===p.id)?.name).filter(Boolean).join(', ')||'미배치';
+ const S=[['탐구 환경요인',factor||'미선택'],['탐구 문제',val('question')||'미작성'],['가설',val('hypothesis')||'미작성'],['조작 변인',names('ind')],['종속 변인',names('dep')],['통제 변인',names('ctrl')],['측정 결과',measureLabel()],['조건 단계',val('levels')?val('levels')+'단계':'미선택'],['측정 시간',val('duration')?val('duration')+'분':'미선택'],['반복',val('repeat')?val('repeat')+'회':'미선택'],['자동 연결 장치',eqNames]];
+ document.getElementById('summary').innerHTML=S.map(a=>`<p><b>${a[0]}</b><br>${String(a[1]).replace(/\n/g,'<br>')}</p>`).join('');go(5);
+}
+function measureLabel(){const ms=inferredMeasuresFromVariables();return ms.length?ms.map(measureName).join(' + '):'미선택'}
+
+function prepareSimulation(){
+ // 1단계 선택 → 2단계 변인 → 3단계 점검 → 4단계 실행이 하나의 상태를 공유하도록 다시 동기화한다.
+ reconcileFactorDesign(); renderVars(); autoBuildApparatus();
+ document.getElementById('simFactor').textContent=factor||'미선택';
+ document.getElementById('simRepeat').textContent=val('repeat')?val('repeat')+'회':'미선택';
+ document.getElementById('simMeasure').textContent=measureLabel();
+ const sim=document.getElementById('simApparatus');
+ sim.classList.add('dynamic-sim');
+ renderVirtualApparatus(sim, placed.map(p=>p.id));
+ if(!sim.querySelector('svg')) sim.innerHTML='<div style="padding:24px;text-align:center">장치 그림을 다시 구성하고 있습니다. 설계 점검으로 돌아갔다가 다시 실행해 주세요.</div>';
+ resetSimulation(false);
+ goRaw(6);
+}
+
+function goRaw(n){document.querySelectorAll('main>section.card').forEach(x=>x.classList.add('hidden'));document.getElementById('s'+n).classList.remove('hidden');document.querySelectorAll('.step').forEach(x=>x.classList.toggle('on',+x.dataset.s===n));window.scrollTo({top:0,behavior:'smooth'})}
+
+function designDiagnostics(){
+ const ind=varsIn('ind'),ctrl=varsIn('ctrl'),dep=varsIn('dep');const factorId=factorCfg()?.id;
+ const measures=inferredMeasuresFromVariables();
+ const critical=['light','co2','temp','plantType','leafArea','water','time'].filter(x=>x!==factorId);
+ const controlled=new Set(ctrl.map(x=>x.id)); const missingControls=critical.filter(x=>!controlled.has(x));
+ const sensorsOk=measures.length>=1&&measures.every(m=>m==='o2'?hasEquip('o2sensor'):hasEquip('co2sensor'));
+ const manipHardware=factorCfg()?factorCfg().manip.every(id=>hasEquip(id)):false;
+ const depMap={o2:'o2',co2:'co2change'};
+ return {ind,dep,measures,factorId,missingControls,sensorsOk,manipHardware,plant:hasEquip('plant'),chamber:hasEquip('chamber'),depOk:measures.length>=1&&measures.every(m=>dep.some(x=>x.id===depMap[m])),factorManip:ind.some(x=>x.id===factorId),multiManip:ind.length>1,levels:+val('levels')||3,duration:+val('duration')||3,repeats:+val('repeat')||1};
+}
+function factorValues(n){
+ const cfg=factorCfg(); if(!cfg)return Array.from({length:n},(_,i)=>i+1);
+ // 첨부 자료의 전형적인 관계가 드러나도록 낮은 값-중간 값-높은 값을 고르게 배치한다.
+ // 특히 온도는 4단계에서도 적정 온도(30°C)를 반드시 포함한다.
+ const presets={
+  light:{3:[10,60,120],4:[10,30,60,120],5:[10,30,60,90,120]},
+  co2:{3:[200,700,1400],4:[200,400,700,1400],5:[200,400,700,1000,1400]},
+  temp:{3:[10,30,50],4:[10,20,30,50],5:[10,20,30,40,50]}
+ };
+ return (presets[cfg.id]?.[n]||cfg.values.slice(0,n)).slice();
+}
+function trueRate(v){const cfg=factorCfg();return cfg?cfg.rate(v):4.5;}
+function seededNoise(scale){return (Math.random()+Math.random()+Math.random()-1.5)*scale}
+function observedForMeasure(measure,rate,noiseScale,sensorOk){
+ let observed;
+ // 정상 설계에서는 세 종속 변인 모두 '광합성 정도가 커질수록 커지는 양'으로 표시한다.
+ // CO₂는 농도 자체가 아니라 감소량(소비량)을 양수로 표시하여 환경요인-광합성 관계의 형태를 직접 비교할 수 있게 한다.
+ if(measure==='o2') observed=rate*7.2 + seededNoise(noiseScale);
+ else if(measure==='co2') observed=rate*8.8 + seededNoise(noiseScale*1.08);
+ else observed=rate*2.4 + seededNoise(noiseScale*.65);
+ if(!sensorOk)observed=Math.abs(seededNoise(1.1));
+ return Math.max(0,observed);
+}
+function runSimulation(){
+ reconcileFactorDesign(); autoBuildApparatus(); renderVirtualApparatus(document.getElementById('simApparatus'), placed.map(p=>p.id));
+ const d=designDiagnostics(),xs=factorValues(d.levels);let datasets=[];let messages=[];
+ if(!d.plant)messages.push('실험 장치에 식물이 없어 광합성에 의한 신호를 기대하기 어렵습니다.');
+ if(!d.chamber)messages.push('밀폐 용기가 없어 기체 농도 변화가 주변 공기에 희석될 수 있습니다.');
+ if(!d.sensorsOk)messages.push('선택한 종속 변인에 필요한 측정 장치가 모두 연결되지 않아 측정값의 신뢰도가 낮습니다.');
+ if(!d.manipHardware)messages.push('선택한 환경요인을 단계적으로 변화시킬 장치가 충분하지 않습니다.');
+ if(!d.factorManip)messages.push('처음 선택한 환경요인이 조작 변인에 들어 있지 않아 조건 간 차이가 작을 수 있습니다.');
+ if(d.multiManip)messages.push('두 개 이상의 조작 변인이 함께 바뀌어 원인과 결과의 관계가 섞일 수 있습니다.');
+ if(d.missingControls.length>=4)messages.push('같게 유지되지 않은 조건이 많아 반복할 때 측정값이 크게 흔들릴 수 있습니다.');
+ if(d.measures.length===0)messages.push('종속 변인이 선택되지 않아 결과 그래프를 만들 수 없습니다.');
+ const baseSignal=(d.plant?1:0.03)*(d.chamber?1:0.28)*(d.sensorsOk&&d.depOk?1:0.15)*(d.manipHardware&&d.factorManip?1:0.18);
+ const controlNoise=0.18+d.missingControls.length*0.22+(d.repeats===1?0.28:0)+(d.duration<5?0.22:0)+(d.multiManip?0.7:0);
+ d.measures.forEach(measure=>{
+   const rows=[];
+   xs.forEach((x,idx)=>{
+     const reps=[];
+     for(let r=1;r<=d.repeats;r++){
+       let rate=trueRate(x);
+       if(!d.factorManip)rate=4.8+seededNoise(.25);
+       if(!d.manipHardware)rate=4.7+0.12*idx;
+       if(d.multiManip){const second=d.ind.find(z=>z.id!==d.factorId);if(second){if(second.id==='temp')rate*=idx%2?0.55:1.05;else if(second.id==='co2')rate*=0.75+0.22*idx;else if(second.id==='light')rate*=0.7+0.18*idx;else rate*=0.85+seededNoise(.15)}}
+       const sensorOk=measure==='o2'?hasEquip('o2sensor'):hasEquip('co2sensor');
+       reps.push(observedForMeasure(measure,rate*baseSignal,controlNoise,sensorOk));
+     }
+     rows.push({x,reps,mean:reps.reduce((a,b)=>a+b,0)/reps.length});
+   });
+   datasets.push({measure,rows});
+ });
+ simResults=datasets;renderData(datasets);drawGraph(datasets);
+ const msg=messages.length?`<b>측정은 완료되었습니다.</b><br>${messages.map(m=>'• '+m).join('<br>')}<br><br><b>이 안내를 정답으로 받아들이기보다, 그래프와 반복값을 보고 어떤 설계 요소가 결과 해석에 영향을 주었는지 생각해 보세요.</b>`:`<b>측정이 완료되었습니다.</b> 정상적으로 통제된 실험이라면 빛의 세기와 CO₂ 농도에서는 증가 후 포화되는 경향이, 온도에서는 적정 온도까지 증가한 뒤 감소하는 경향이 나타납니다. 선택한 ${d.measures.length}개의 종속 변인 결과가 하나의 그래프에 함께 표시됩니다. 선의 변화 양상을 비교해 보세요.`;
+ document.getElementById('runMessage').innerHTML=msg+`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #dbe8e1"><b>정상 설계에서 기대되는 그래프 경향:</b> ${trendCaption()}</div>`;
+}
+function xUnit(){return factorCfg()?.unit||'조건'}
+function renderData(datasets){
+ const tb=document.getElementById('dataBody');tb.innerHTML='';
+ if(!datasets.length){tb.innerHTML='<tr><td colspan="5">표시할 종속 변인이 없습니다.</td></tr>';return;}
+ datasets.forEach(ds=>ds.rows.forEach(row=>row.reps.forEach((v,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${measureDisplayName(ds.measure)}</td><td>${row.x}</td><td>${i+1}회</td><td>${v.toFixed(2)} ${measureUnit(ds.measure)}</td><td>${i===0?row.mean.toFixed(2)+' '+measureUnit(ds.measure):''}</td>`;
+  tb.appendChild(tr);
+ })));
+}
+function prepareGraphCanvas(){
+ const c=document.getElementById('graph'),wrap=document.getElementById('graphWrap');
+ if(!c||!wrap)return null;
+ const rect=wrap.getBoundingClientRect();
+ const cssW=Math.max(320,Math.round(rect.width));
+ const cssH=Math.max(260,Math.round(rect.height));
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const pxW=Math.round(cssW*dpr),pxH=Math.round(cssH*dpr);
+ if(c.width!==pxW||c.height!==pxH){c.width=pxW;c.height=pxH;}
+ const g=c.getContext('2d');
+ g.setTransform(dpr,0,0,dpr,0,0);
+ return {c,g,W:cssW,H:cssH,dpr};
+}
+function drawEmptyGraph(){
+ const prep=prepareGraphCanvas();if(!prep)return;const {g,W,H}=prep;
+ g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#64748b';
+ g.font=`${Math.max(14,Math.min(20,W/38))}px system-ui`;g.textAlign='center';
+ const msg='실험을 실행하면 여기에 선택한 종속 변인의 결과가 나타납니다.';
+ g.fillText(msg,W/2,H/2);
+}
+function smoothLineThroughPoints(g,pts){
+ if(!pts.length)return;
+ if(pts.length===1){g.beginPath();g.arc(pts[0].x,pts[0].y,2,0,Math.PI*2);g.stroke();return;}
+ g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+ for(let i=0;i<pts.length-1;i++){
+   const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+   const cp1x=p1.x+(p2.x-p0.x)/6, cp1y=p1.y+(p2.y-p0.y)/6;
+   const cp2x=p2.x-(p3.x-p1.x)/6, cp2y=p2.y-(p3.y-p1.y)/6;
+   g.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
+ }
+ g.stroke();
+}
+function trendCaption(){
+ if(factor==='빛의 세기')return '빛이 강해질수록 증가하다가 일정 세기 이상에서 증가 폭이 작아지는 포화형 경향';
+ if(factor==='이산화 탄소 농도')return 'CO₂ 농도가 높아질수록 증가하다가 일정 농도 이상에서 증가 폭이 작아지는 포화형 경향';
+ if(factor==='온도')return '적정 온도까지 증가한 뒤 높은 온도에서 감소하는 최적 온도형 경향';
+ return '';
+}
+function drawOneGraph(g,ds,box){
+ const {x,y,w,h}=box,p={l:Math.max(58,w*.09),r:Math.max(24,w*.04),t:Math.max(42,h*.09),b:Math.max(58,h*.10)}; const rows=ds.rows;
+ g.save(); g.translate(x,y); g.fillStyle='#fff';g.fillRect(0,0,w,h);
+ let ys=rows.map(r=>r.mean),ymin=0,ymax=Math.max(...ys,1)*1.16;
+ const X=i=>p.l+i*(w-p.l-p.r)/Math.max(1,rows.length-1),Y=v=>p.t+(ymax-v)/(ymax-ymin)*(h-p.t-p.b);
+ g.strokeStyle='#d9e2ea';g.lineWidth=1;for(let i=0;i<5;i++){let yy=p.t+i*(h-p.t-p.b)/4;g.beginPath();g.moveTo(p.l,yy);g.lineTo(w-p.r,yy);g.stroke();let val=ymax-i*(ymax-ymin)/4;g.fillStyle='#64748b';g.font='13px system-ui';g.textAlign='right';g.fillText(val.toFixed(1),p.l-8,yy+4)}
+ g.strokeStyle='#17324d';g.lineWidth=2;g.beginPath();g.moveTo(p.l,p.t);g.lineTo(p.l,h-p.b);g.lineTo(w-p.r,h-p.b);g.stroke();
+ const lineColor=ds.measure==='o2'?'#1976d2':ds.measure==='co2'?'#2f9e44':'#7b61c9';
+ g.strokeStyle=lineColor;g.lineWidth=4;g.lineJoin='round';g.lineCap='round';
+ const pts=rows.map((r,i)=>({x:X(i),y:Y(r.mean)}));smoothLineThroughPoints(g,pts);
+ rows.forEach((r,i)=>{let xx=X(i),yy=Y(r.mean);g.fillStyle=lineColor;g.beginPath();g.arc(xx,yy,6,0,Math.PI*2);g.fill();g.fillStyle='#475569';g.font='13px system-ui';g.textAlign='center';g.fillText(String(r.x),xx,h-p.b+24)});
+ g.fillStyle='#17324d';g.font='bold 16px system-ui';g.textAlign='center';g.fillText(measureDisplayName(ds.measure)+' ('+measureUnit(ds.measure)+')',w/2,22);g.fillText(xUnit(),(p.l+w-p.r)/2,h-16);
+ g.restore();
+}
+function drawGraph(datasets){
+ const prep=prepareGraphCanvas();if(!prep)return;const {g,W,H}=prep;
+ g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ if(!datasets||!datasets.length){drawEmptyGraph();return;}
+ if(datasets.length===1){drawOneGraph(g,datasets[0],{x:0,y:0,w:W,h:H});return;}
+
+ // 종속 변인이 2개여도 결과는 반드시 하나의 좌표 그래프에 함께 표시한다.
+ // 단위가 같으면 하나의 y축을 공유하고, 단위가 다르면 좌·우 y축을 각각 사용한다.
+ const ds1=datasets[0], ds2=datasets[1];
+ const rows1=ds1.rows, rows2=ds2.rows;
+ const sameUnit=measureUnit(ds1.measure)===measureUnit(ds2.measure);
+ const p={l:Math.max(64,W*.085),r:sameUnit?Math.max(30,W*.04):Math.max(64,W*.085),t:Math.max(58,H*.09),b:Math.max(62,H*.10)};
+ const plotW=W-p.l-p.r, plotH=H-p.t-p.b;
+ const n=Math.max(rows1.length,rows2.length);
+ const X=i=>p.l+i*plotW/Math.max(1,n-1);
+ const max1=Math.max(...rows1.map(r=>r.mean),1)*1.16;
+ const max2=sameUnit?max1:Math.max(...rows2.map(r=>r.mean),1)*1.16;
+ const Y1=v=>p.t+(max1-v)/max1*plotH;
+ const Y2=v=>p.t+(max2-v)/max2*plotH;
+ const c1=ds1.measure==='o2'?'#1976d2':ds1.measure==='co2'?'#2f9e44':'#7b61c9';
+ const c2=ds2.measure==='o2'?'#1976d2':ds2.measure==='co2'?'#2f9e44':'#7b61c9';
+
+ // grid + left scale
+ g.strokeStyle='#d9e2ea';g.lineWidth=1;
+ for(let i=0;i<5;i++){
+   const yy=p.t+i*plotH/4;
+   g.beginPath();g.moveTo(p.l,yy);g.lineTo(W-p.r,yy);g.stroke();
+   g.fillStyle='#64748b';g.font='13px system-ui';g.textAlign='right';
+   g.fillText((max1-i*max1/4).toFixed(1),p.l-9,yy+4);
+   if(!sameUnit){
+     g.textAlign='left';
+     g.fillText((max2-i*max2/4).toFixed(1),W-p.r+9,yy+4);
+   }
+ }
+
+ // axes
+ g.strokeStyle='#17324d';g.lineWidth=2;g.beginPath();g.moveTo(p.l,p.t);g.lineTo(p.l,H-p.b);g.lineTo(W-p.r,H-p.b);g.stroke();
+ if(!sameUnit){g.beginPath();g.moveTo(W-p.r,p.t);g.lineTo(W-p.r,H-p.b);g.stroke();}
+
+ // series 1
+ g.strokeStyle=c1;g.lineWidth=4;g.lineJoin='round';g.lineCap='round';
+ const pts1=rows1.map((r,i)=>({x:X(i),y:Y1(r.mean)}));smoothLineThroughPoints(g,pts1);
+ rows1.forEach((r,i)=>{const xx=X(i),yy=Y1(r.mean);g.fillStyle=c1;g.beginPath();g.arc(xx,yy,6,0,Math.PI*2);g.fill();});
+
+ // series 2
+ g.strokeStyle=c2;g.lineWidth=4;g.lineJoin='round';g.lineCap='round';g.setLineDash([9,5]);
+ const pts2=rows2.map((r,i)=>({x:X(i),y:(sameUnit?Y1:Y2)(r.mean)}));smoothLineThroughPoints(g,pts2);g.setLineDash([]);
+ rows2.forEach((r,i)=>{const xx=X(i),yy=(sameUnit?Y1:Y2)(r.mean);g.fillStyle='#fff';g.strokeStyle=c2;g.lineWidth=3;g.beginPath();g.arc(xx,yy,6,0,Math.PI*2);g.fill();g.stroke();});
+
+ // x labels
+ const xrows=rows1.length>=rows2.length?rows1:rows2;
+ xrows.forEach((r,i)=>{g.fillStyle='#475569';g.font='13px system-ui';g.textAlign='center';g.fillText(String(r.x),X(i),H-p.b+24)});
+
+ // labels
+ g.fillStyle='#17324d';g.font='bold 15px system-ui';g.textAlign='center';g.fillText(xUnit(),p.l+plotW/2,H-17);
+ g.save();g.translate(20,p.t+plotH/2);g.rotate(-Math.PI/2);g.fillStyle=c1;g.fillText(measureDisplayName(ds1.measure)+' ('+measureUnit(ds1.measure)+')',0,0);g.restore();
+ if(!sameUnit){g.save();g.translate(W-18,p.t+plotH/2);g.rotate(Math.PI/2);g.fillStyle=c2;g.fillText(measureDisplayName(ds2.measure)+' ('+measureUnit(ds2.measure)+')',0,0);g.restore();}
+
+ // legend
+ const legendY=25;
+ g.font='bold 14px system-ui';g.textAlign='left';
+ g.strokeStyle=c1;g.lineWidth=4;g.beginPath();g.moveTo(p.l,legendY);g.lineTo(p.l+34,legendY);g.stroke();g.fillStyle='#334155';g.fillText(measureDisplayName(ds1.measure),p.l+43,legendY+5);
+ const lx=Math.min(W-p.r-230,p.l+270);
+ g.strokeStyle=c2;g.setLineDash([9,5]);g.beginPath();g.moveTo(lx,legendY);g.lineTo(lx+34,legendY);g.stroke();g.setLineDash([]);g.fillStyle='#334155';g.fillText(measureDisplayName(ds2.measure),lx+43,legendY+5);
+
+ // 같은 단위일 때 왼쪽 축 제목을 두 값의 공통 단위로 간단히 보완
+ if(sameUnit){
+   g.fillStyle='#64748b';g.font='12px system-ui';g.textAlign='right';
+   g.fillText('두 종속 변인은 같은 단위이므로 동일한 y축을 사용합니다.',W-p.r,H-18);
+ }
+}
+function resetSimulation(clearMsg=true){simResults=null;document.getElementById('dataBody').innerHTML='<tr><td colspan="5">아직 측정하지 않았습니다.</td></tr>';drawEmptyGraph();if(clearMsg)document.getElementById('runMessage').innerHTML='설계한 장치와 측정 방법을 확인한 뒤 실험을 실행해 보세요.'}
+function resetAll(){if(!confirm('작성한 내용과 장치 배치를 모두 지우고 처음부터 다시 설계할까요?'))return;document.querySelectorAll('input,textarea').forEach(x=>x.value='');document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));factor='';VARS.forEach(v=>roleState[v.id]='pool');renderVars();placed=[];renderBoardGuide();renderBoard();document.getElementById('stage2Check')?.classList.add('hidden');document.getElementById('varEditButtons')?.classList.remove('hidden');document.getElementById('autoApparatusArea')?.classList.add('hidden');resetSimulation();go(1)}
+document.getElementById('measure')?.addEventListener('change',renderBoardGuide);
+const resultPanel=document.getElementById('resultPanel');
+const graphFocusBtn=document.getElementById('graphFocusBtn');
+const tableToggleBtn=document.getElementById('tableToggleBtn');
+const tableWrap=document.getElementById('tableWrap');
+graphFocusBtn?.addEventListener('click',()=>{
+ resultPanel?.classList.toggle('graph-focus');
+ graphFocusBtn.textContent=resultPanel?.classList.contains('graph-focus')?'기본 보기':'그래프 크게 보기';
+ requestAnimationFrame(()=>simResults?drawGraph(simResults):drawEmptyGraph());
+});
+tableToggleBtn?.addEventListener('click',()=>{
+ if(!tableWrap)return;
+ const hidden=tableWrap.style.display==='none';
+ tableWrap.style.display=hidden?'block':'none';
+ tableToggleBtn.textContent=hidden?'측정표 접기':'측정표 펼치기';
+});
+let graphResizeTimer=null;
+const redrawGraph=()=>{clearTimeout(graphResizeTimer);graphResizeTimer=setTimeout(()=>{simResults?drawGraph(simResults):drawEmptyGraph()},80)};
+window.addEventListener('resize',redrawGraph,{passive:true});
+if('ResizeObserver' in window){new ResizeObserver(redrawGraph).observe(document.getElementById('graphWrap'));}
+init();
+requestAnimationFrame(drawEmptyGraph);
+</script>
+</body></html>
